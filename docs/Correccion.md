@@ -21,7 +21,7 @@ vacía $\langle \rangle$. El tamaño de un conjunto $A$ se escribe $\lvert A \rv
 
 ### Especificación 
 
-Sea $u$ el texto en minúsculas y $\alpha(c)$ el predicado «$c$ es letra o dígito», que en el 
+Sea $u$ el texto en minúsculas y $\alpha(c)$ el predicado que dice si $c$ es letra o dígito, que en el 
 código es `c.isLetterOrDigit`. Para una cadena $p$:
 
 * $W(p)$ es la secuencia, en orden, de los tramos máximos no vacíos de caracteres de $p$ que 
@@ -609,7 +609,9 @@ Sea $n$ el número de documentos y $M$ la secuencia de todas las mediciones, en 
 
 $$M = \langle (i, j, J(H_i, H_j)) \mid 0 \le i < j < n \rangle$$
 
-La especificación $R$ es la de `ranking` aplicada a $M$: las mediciones con $J \ge \tau$, ordenadas según $\prec$ (de mayor a menor similitud, y en empate por $(i, j)$) y truncadas a las primeras $p$.
+La especificación $R$ es la de `ranking` aplicada a $M$: las mediciones con $J \ge \tau$, ordenadas según $\prec$, de mayor a menor similitud y, en empate, por $(i, j)$, y truncadas a las primeras $p$.
+
+Precondiciones: $k\geq1$, $0\leq\tau\leq1$ y $p\geq0$. El parámetro `corte` es un entero y no cambia el resultado.
 
 Se desea demostrar:
 
@@ -691,7 +693,7 @@ $$
 
 - Sea $M$ la secuencia de mediciones: $M = \langle(i, j, J(H_i, H_j))\mid 0\leq i < j < n\rangle$
 - La especificación de la función es: $f(c, k, \tau, p) = ranking(M, \tau, p)$
-- Precondiciones: $k\geq1$, $0\leq\tau\leq1$ y $p\geq1$.
+- Precondiciones: $k\geq1$, $0\leq\tau\leq1$ y $p\geq0$.
 - Se desea demostrar: $P_{\text{detectarDirecto}}(c, k, \tau, p) = f(c, k, \tau, p)$
 
 - $i, j$: Posiciones de los documentos que conforman una pareja
@@ -806,7 +808,7 @@ $M_C = \langle(i, j, J(H_i, H_j))\mid(i, j)\in P_C\rangle$
 - $M$: Secuencia de mediciones de todas las parejas
 
 - La especificación es: $f(c, k, \tau, p) = ranking(M_C, \tau, p)$
-- Precondiciones: $k\geq1$, $0\leq\tau\leq1$ y $p\geq1$.
+- Precondiciones: $k\geq1$, $0\leq\tau\leq1$ y $p\geq0$.
 - Se desea demostrar: $P_{\text{detectarConIndice}}(c, k, \tau, p)=f(c, k, \tau, p)$
 
 - $P_{\text{detectarConIndice}}$: Implementación de la solución con índice invertido
@@ -1031,8 +1033,8 @@ $mDer = similitudes(hs,der)$
 La función `similitudes` usa `map`. Por la propiedad de distribución de `map` sobre la concatenación:
 $map(f, A\mathbin{++}B) = map(f, A)\mathbin{++}map(f, B)$
 
-- `map`: Aplica una función $s$ cada elemento de una colección
-- `++`: Concatena vectores o realiza la unión de conjunto, dependiendo del tipo de coleción
+- `map`: Aplica una función $f$ a cada elemento de una colección
+- `++`: Concatena vectores o realiza la unión de conjuntos, dependiendo del tipo de colección
 
 Por tanto:
 
@@ -1295,15 +1297,19 @@ La función realiza la unión: $acc_{r + 1}(f) = acc_r(f)\cup ds$
 
 ##### Caso 2: El fragmento no existe en el acumulador
 
-$g\notin\mathrm{dom}(acc_r)$
+$f\notin\mathrm{dom}(acc_r)$
 
-La función `docs` devuelve el conjunto vacío $acc_{r + 1}(f) = \emptyset\cup ds = ds$
-Para los demás fragmentos, el acumulador conserva sus asociaciones
+La función `docs` devuelve el conjunto vacío: $acc_{r + 1}(f) = \emptyset\cup ds = ds$
+
+Para $g = f$, en los dos casos: $D(acc_{r+1}, f) = D(acc_r, f)\cup ds = D(I_1, f)\cup D(E_r, f)\cup ds = D(I_1, f)\cup D(E_{r+1}, f)$
+
+Para los demás fragmentos $g \neq f$, el acumulador conserva sus asociaciones y $E_{r+1}$ no cambia en $g$: $D(acc_{r+1}, g) = D(acc_r, g) = D(I_1, g)\cup D(E_{r+1}, g)$
+
 En ambos casos: $D(acc_{r+1}, g) = D(I_1, g)\cup D(E_{r + 1}, g)$
 
 - $acc_{r+1}$: Estado del acumulador después de procesar una entrada adicional
 
-Además, el dominio del acumulador incorpora el fragmento procesado sin eliminar las claves anteriores. 
+Además, el dominio del acumulador incorpora el fragmento procesado sin eliminar las claves anteriores.
 Por lo tanto, el invariante se conserva
 
 #### Estado final
@@ -1569,7 +1575,7 @@ La función debe generar las huellas, construir el índice invertido y calcular 
 
 - Sea $M_C$ la secuencia de mediciones: $M_C = \langle(i, j, J(H_i, H_j))\mid(i, j)\in P_C\rangle$
 - Su especificación es: $f(c, k, \tau, p, corte) = ranking(M_C, \tau, p)$
-- Precondiciones: $k\geq1$, $0\leq\tau\leq1$ y $p\geq1$. El parámetro `corte` es un entero
+- Precondiciones: $k\geq1$, $0\leq\tau\leq1$ y $p\geq0$. El parámetro `corte` es un entero y no cambia el resultado.
 - Se desea demostrar: $detectarConIndicePar(c, k, \tau, p, corte) = detectarConIndice(c, k, \tau, p)$
 
 ### Implementación

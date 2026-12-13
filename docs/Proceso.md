@@ -1279,7 +1279,11 @@ sequenceDiagram
 
 ## Conclusión 
 
-`detectarDirectoPar` encadena `huellasPar`, `parejas`, `similitudesPar` y `ranking`. Calcula las huellas, mide todas las parejas, y se queda con las que llegan al umbral, ordenadas y limitadas a `p`. Solo `corte` cambia entre la versión paralela y `detectarDirecto`, y únicamente afecta cómo se reparte el trabajo, no el resultado.
+`detectarDirectoPar` encadena `huellasPar`, `parejas`, `similitudesPar` y `ranking`. Calcula las huellas,
+mide todas las parejas, y se queda con las que llegan al umbral, ordenadas y limitadas a `p`. 
+Frente a `detectarDirecto` cambian dos piezas, `huellasPar` en lugar de `huellas` y `similitudesPar` en lugar
+de `similitudes`, y se agrega el parámetro `corte`. Las dos piezas dan el mismo resultado que sus versiones secuenciales;
+solo cambia cómo se reparte el trabajo. 
 
 
 # `detectarDirecto` 

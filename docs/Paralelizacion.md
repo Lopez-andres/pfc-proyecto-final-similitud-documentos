@@ -156,7 +156,7 @@ La diferencia de fondo es que el índice disminuye el trabajo total (descarta al
 
 ### 5. ¿Se acumulan las dos ganancias?
 
-No. Con n = 400, aplicar el paralelismo a la solución con índice la baja de 367,4 a 212,9 ms (1,7 veces; el rango de las tres corridas va de 1,7 a 2,0), mientras que sobre la solución directa daba 5,5 veces. El producto de las dos ganancias individuales sería 3,1 x 5,5, cerca de 17 veces, y pasar de la directa secuencial (1141,2 ms) a la de índice paralela (212,9 ms) da 5,4 veces. Aplicar las dos a la vez queda prácticamente igual que solo paralelizar la directa (209,0 ms contra 212,9 ms), y con n = 200 es peor (95,1 ms contra 52,3 ms).
+No. Con n = 400, aplicar el paralelismo a la solución con índice la baja de 367,4 a 212,9 ms (1,8 veces, tabla 3; el rango de las tres corridas va de 1,7 a 2,0), mientras que sobre la solución directa daba 5,5 veces. El producto de las dos ganancias individuales sería 3,1 x 5,5, cerca de 17 veces, y pasar de la directa secuencial (1141,2 ms) a la de índice paralela (212,9 ms) da 5,4 veces. Aplicar las dos a la vez queda prácticamente igual que solo paralelizar la directa (209,0 ms contra 212,9 ms), y con n = 200 es peor (95,1 ms contra 52,3 ms).
 
 **A dónde se fue el trabajo.** El paralelismo ganaba en la solución directa porque casi todo el tiempo estaba en `similitudes` sobre 79800 parejas (1115,1 ms con n = 400, tabla 4), que es justamente lo que `similitudesPar` reparte bien. El índice descarta la mayoría de esas parejas, y `similitudes` pasa a ocupar solo 108,5 ms (tabla 7 del anexo).
 Una vez hecho eso, el tiempo lo dominan otras etapas:
@@ -169,34 +169,33 @@ En resumen: la parte que sabíamos repartir bien se encogió con el índice, y l
 
 ### 6. Techo de aceleración según la ley de Amdahl, y comparación con lo medido
 
-**Modelo.** Con `P` núcleos, la aceleración es `S_P = 1 / (f + (1 - f)/P)`, donde `f` es la fracción del tiempo
-secuencial que no se reparte, y con infinitos núcleos el techo es `1/f`. La fracción `f` no se supuso: se midió, de dos
-maneras, para la solución con índice con n = 400.
+**Modelo.** Con `P` núcleos, la aceleración es `S_P = 1 / (f + (1 - f)/P)`, donde `f` es la fracción del tiempo que no
+se reparte, y con infinitos núcleos el techo es `1/f`. La fracción `f` no se supuso: se midió para la solución con
+índice con n = 400, a partir de las etapas de la tabla 7 (mediana de las tres corridas; entre corchetes, el rango).
 
-**(a) A partir de las etapas medidas por separado (tabla 7).** Las partes que no se reparten son `parejasCandidatas`
-(64,0 ms), `ranking` (0,0 ms) y, en la versión paralela, `desplazar` más `fusionar` (198,0 ms). Con la suma de etapas
-secuenciales de 861,5 ms, resulta `f = 262,0 / 861,5 = 30,4%` y un techo clásico de `1/f = 3,3` veces. Este valor es
-optimista, porque `huellas` e `indiceInvertido` solo se dividen en dos tareas y no usan más de dos núcleos. Incorporando
-esa limitación, el modelo predice 1,5 veces con 4 núcleos y 1,6 veces con infinitos núcleos.
+**Fracción que no se reparte.** No se reparten `parejasCandidatas` (15,7 ms), `ranking` (0,011 ms) y, en la versión
+paralela, `desplazar` más `fusionar` (35,6 ms). Frente a la suma de las etapas secuenciales (327,5 ms):
+`f = (15,7 + 0,011 + 35,6) / 327,5 ≈ 15,7 %` [15,0 a 16,1]. El techo clásico es `1/f ≈ 6,4` veces [6,2 a 6,7].
 
-**(b) A partir de la aceleración medida de punta a punta.** La solución con índice secuencial tardó 1372,4 ms y la
-paralela 1132,8 ms: `S = 1,21` veces con `P = 4`. Despejando, `f = (1/S - 1/P) / (1 - 1/P) ≈ 0,77`. Es decir, en la
-práctica alrededor del 77% del tiempo se comporta como no repartido, diferente del `7,4%`de la estimación idealizada del apartado 
-(a). Con ese valor el techo sería `1/0,77 ≈ 1,3` veces. Esta fracción efectiva reúne todo lo que la ley de Amdahl no separa: las
-partes no paralelizadas, las etapas limitadas a dos tareas, el costo de crear y esperar tareas y los efectos de memoria.
+**Techo con las etapas que solo se parten en dos.** Ese 6,4 es optimista: supone que todo lo demás se reparte entre los
+10 procesadores. Pero `huellas` (19,1 ms) e `indiceInvertido` (184,8 ms) se parten solo en dos tareas, así que, con
+cualquier número de núcleos, tardan como mínimo la mitad. Solo `similitudes` (108,5 ms) se reparte entre todos. Con
+P = 10: `T ≈ 51,3 + (19,1 + 184,8) / 2 + 108,5 / 10 ≈ 164 ms`, es decir `S ≈ 327,5 / 164 ≈ 2,0` veces. Con infinitos
+núcleos sube solo a unas 2,1 veces (2,1 a 2,2 según la corrida).
 
-**Hallazgo abierto.** Las etapas de la tabla 7 suman 861,5 ms, mientras que la ejecución completa de `detectarConIndice`
-tardó 1372,4 ms: hay una diferencia de unos 511 ms (37 %) cuyo origen no hemos identificado.
-Todavía no sabemos por qué aparece esa diferencia entre las etapas medidas por separado y el flujo completo, y la
-investigación sigue abierta. Como observación, si ese tiempo se comportara como trabajo no repartido, el modelo
-predeciría unos 1104 ms con 4 núcleos, cercano a los 1133 ms medidos; pero eso es solo una coincidencia del ajuste, no
-una medición, y no la usamos como conclusión.
+**Lo medido.** En esta misma medición, la solución con índice tardó 365,8 ms en secuencial y 220,4 ms en paralelo:
+1,7 veces [1,7 a 1,9]. Es una medición aparte de la tabla 3 (367,4 y 212,9 ms, 1,8 veces) y las dos coinciden.
 
-**Conclusión.** Para esta implementación, en esta máquina, el techo realista de la solución con índice paralela es bajo:
-entre 1,3 y 1,6 veces según el modelo, frente a 1,2 veces medido. Mientras el índice mantenga el trabajo repartible tan
-pequeño, agregar núcleos no ayuda; las mejoras que más rendirían son reducir la parte que no se reparte: paralelizar de
-forma recursiva la construcción del índice y abaratar la fusión. Esto coincide con lo visto en clase: disminuir la
-fracción secuencial rinde más que aumentar el número de núcleos.
+**Comparación.** Lo medido (1,7) queda cerca del techo del modelo con las etapas en dos tareas (2,0) y lejos del techo
+clásico (6,4). El modelo no incluye el costo de crear y esperar tareas (`c` = 5,85 µs por llamada a `parallel`, sección
+2) ni que no todos los procesadores rindan igual; son causas posibles de la diferencia entre 1,7 y 2,0, que no medimos
+   por separado.
+
+**Conclusión.** Para esta implementación, en esta máquina, el techo realista de la solución con índice paralela es de
+unas 2 veces, y agregar núcleos casi no lo sube. Lo que limita es `indiceInvertido`, que es el 56,4 % de la suma de
+etapas y solo se parte en dos. Si se repartiera entre los 10 procesadores como `similitudes`, el mismo modelo daría
+unas 3,6 veces (`51,3 + 19,1 / 2 + 184,8 / 10 + 108,5 / 10 ≈ 90 ms`); es una estimación, no una medición. Esto coincide
+con lo visto en clase: reducir la parte que no se reparte rinde más que aumentar el número de núcleos.
 
 ## Anexo: mediciones adicionales
 
@@ -270,6 +269,11 @@ Cada celda es la mediana de las tres corridas. El rango del control es de 1,00 a
 
 ## Limitaciones y trabajo pendiente
 
-- **Variabilidad entre mediciones.** Con las mismas condiciones (n = 200, t = 500), la solución directa tardó 1233,0 ms en la tabla 1, 740,4 ms en la tabla 5 y 736,9 ms en la referencia de la tabla 6. La diferencia es mayor de lo que explicaría el cambio de corpus: de n = 100 a n = 200 el tiempo de la tabla 1 se multiplica por 6, cuando por la dependencia en $n^2$ cabría esperar algo cercano a 4. Por eso, la aceleración de 2,3 veces para n = 200 en la tabla 1 debe leerse con cautela; las tablas 5 y 6 sugieren alrededor de 1,4 veces.
-- **Un valor por punto.** No se conservaron las corridas individuales ni la desviación, por lo que no se puede separar con rigor una diferencia real de la variabilidad. Las diferencias pequeñas, por ejemplo entre cortes de 4 a 1024 en la solución directa, no deben interpretarse.
-- **Una sola máquina.** Todo se midió en un solo computador; con más núcleos los resultados serían otros.
+- **Una sola máquina.** Todo se midió en un MacBook Air M5. Los tiempos absolutos y el tope de aceleración dependen de
+ los núcleos del equipo; en otro computador las cifras serán otras. 
+- **Tres corridas.** Cada tabla es la mediana de tres corridas, con el rango donde hace falta. Tres corridas muestran la 
+ variación, pero no bastan para separar con rigor diferencias pequeñas, por ejemplo entre cortes de 4 a 256 (tabla 6).
+- **Hipótesis sin medir.** El tope de unas 5,5 veces con 10 procesadores podría deberse a que 4 son de rendimiento y 6 de eficiencia; no lo comprobamos. 
+- **Diferencia sin explicar.** La suma de las etapas medidas por separado (327,5 ms) es unos 40 ms menor que la ejecución
+ completa de la solución con índice (365,8 ms). No identificamos de dónde sale esa diferencia. 
+- **Trabajo pendiente.** Paralelizar de forma recursiva `huellasPar` e `indiceInvertidoPar`, que hoy usan solo dos tareas. 

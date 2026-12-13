@@ -17,11 +17,11 @@ considera que no hizo parte del proyecto y su nota individual es 0.0, por más
 commits que tenga. Si falta alguno, la entrega se sanciona con el 20 % de la
 nota.
 
-| Nombre completo | Código |
-|---|---|
-| andres mauricio peña lopez | 2380335-2724 |
-| katherine lopez unas | 2380339-2724 |
-| luz amelia ibarguen | 2380404-2724 |
+| Nombre completo            | Código         |
+|----------------------------|----------------|
+| Andrés Mauricio Peña López | 2380335-2724   |
+| Katherine López Unás       | 2380339-2724   |
+| Luz Amelia Ibargüen Ibarra | 2380404-2724   |
 
 ## El problema, en una línea
 

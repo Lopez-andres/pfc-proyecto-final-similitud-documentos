@@ -261,13 +261,13 @@ class SimilitudTest extends AnyFunSuite {
 
   // Nuevos test de detectarConIndice
 
-  test("dectarConIndice: Corpus vacío"){
+  test("detectarConIndice: Corpus vacío"){
     val corpus: Corpus = Vector()
     assert(detectarConIndice(corpus, 2, 0.2, 5) ==
       Vector())
   }
 
-  test("dectarConIndice: Un documento"){
+  test("detectarConIndice: Un documento"){
     val corpus: Corpus = Vector(
       ("d0", Vector("a", "b"))
     )
@@ -275,7 +275,7 @@ class SimilitudTest extends AnyFunSuite {
       Vector())
   }
 
-  test("dectarConIndice: Documentos iguales"){
+  test("detectarConIndice: Documentos iguales"){
     val corpus: Corpus = Vector(
       ("d0", Vector("a", "b")),
       ("d1", Vector("a", "b")),
@@ -284,7 +284,7 @@ class SimilitudTest extends AnyFunSuite {
       Vector((0, 1, 1.0)))
   }
 
-  test("dectarConIndice: Documentos diferentes"){
+  test("detectarConIndice: Documentos diferentes"){
     val corpus: Corpus = Vector(
       ("d0", Vector("a", "b")),
       ("d1", Vector("x", "y")),
@@ -293,7 +293,7 @@ class SimilitudTest extends AnyFunSuite {
       Vector())
   }
 
-  test("dectarConIndice: Una pareja candidata"){
+  test("detectarConIndice: Una pareja candidata"){
     val corpus: Corpus = Vector(
       ("d0", Vector("a", "b", "c")),
       ("d1", Vector("a", "b", "d")),
