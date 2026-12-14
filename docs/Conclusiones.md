@@ -16,6 +16,17 @@ más limita la versión paralela.
 
 ## Amelia
 
+Me encargué de `detectarDirecto`, `detectarConIndice`, `similitudesPar`, `fusionar`, `indiceInvertidoPar` y 
+`detectarConIndicePar`, también participé en la elaboración de los informes del proyecto
+
+Durante el proyecto comprendí que dividir el trabajo en varias tareas no siempre garantiza que el programa sea más 
+rapido, también se debe tener en cuenta el tiempo necesario para unir los resultados. Las mediciones permitieron 
+observar que reducir la cantidad de comparaciones tampoco garantiza un menor tiempo de ejecución
+
+Si volviera a realizar el proyecto, evaluaría diferentes formas de dividir el trabajo y realizaría pruebas desde el 
+inicio para identificar posibles mejoras. También realizaría pruebas con una mayor cantidad de documentos, porque 
+desconocemos el límite de nuestra solución 
+
 ## Andrés
 
 Me encargué de `normalizar`, `fragmentos`, `jaccard`, `parejas`, `parejasCandidatas` y `ranking`, con sus informes de 
@@ -33,11 +44,20 @@ la etapa pesa menos del 5 %.
 
 ## Katherine
 
-Me encargué de `huella`, `huellas`, `similitudes`, `indiceInvertido`, `huellasPar` y `detectarDirectoPar`. También aporté en la elaboración de los diferentes documentos del proyecto.
+Me encargué de `huella`, `huellas`, `similitudes`, `indiceInvertido`, `huellasPar` y `detectarDirectoPar`. 
+También aporté en la elaboración de los diferentes documentos del proyecto.
 
-Durante el desarrollo aprendí cómo dividir un documento en fragmentos de k palabras y cómo comparar dos documentos para saber qué tan similares son. También comprendí que el índice invertido nos ayuda a evitar comparaciones innecesarias, ya que permite identificar los documentos que tienen fragmentos en común.
+Durante el desarrollo aprendí cómo dividir un documento en fragmentos de k palabras y cómo comparar dos documentos 
+para saber qué tan similares son. También comprendí que el índice invertido nos ayuda a evitar comparaciones 
+innecesarias, ya que permite identificar los documentos que tienen fragmentos en común.
 
-Algo que no esperaba era que, al utilizar 10 procesadores, no se alcanzara el rendimiento esperado: el modelo teórico estimaba que la versión paralela de `similitudes` sería casi 10 veces más rápida con n = 400 (documentos), pero en las pruebas solo obtuvimos una mejora de 5,63 veces, un poco más de la mitad de lo esperado. Una posible explicación es que el Mac tiene 4 núcleos de rendimiento y 6 de eficiencia, y no todos aportan lo mismo, aunque no realizamos pruebas para comprobarlo. Con estos resultados aprendí que aumentar la cantidad de procesadores no significa que el programa vaya a ser proporcionalmente más rápido.
+Algo que no esperaba era que, al utilizar 10 procesadores, no se alcanzara el rendimiento esperado: el modelo teórico 
+estimaba que la versión paralela de `similitudes` sería casi 10 veces más rápida con n = 400 (documentos), pero en las 
+pruebas solo obtuvimos una mejora de 5,63 veces, un poco más de la mitad de lo esperado. Una posible explicación es 
+que el Mac tiene 4 núcleos de rendimiento y 6 de eficiencia, y no todos aportan lo mismo, aunque no realizamos pruebas 
+para comprobarlo. Con estos resultados aprendí que aumentar la cantidad de procesadores no significa que el programa 
+vaya a ser proporcionalmente más rápido.
 
-Si volviera a realizar el proyecto, intentaría dividir el trabajo del índice invertido en más partes para aprovechar mejor los procesadores y realizaría nuevas pruebas para comprobar si esto mejora los tiempos de ejecución.
+Si volviera a realizar el proyecto, intentaría dividir el trabajo del índice invertido en más partes para aprovechar 
+mejor los procesadores y realizaría nuevas pruebas para comprobar si esto mejora los tiempos de ejecución.
 
